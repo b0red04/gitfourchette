@@ -126,6 +126,7 @@ class PrefsDialog(QDialog):
     def _fillControls(self, focusOn):
         skipKeys = self.getHiddenSettingKeys()
         form: QFormLayout | None = None
+        skipUntilNextCategory = False
 
         for key in prefs.__dict__:
             # New category tab
@@ -135,6 +136,14 @@ class PrefsDialog(QDialog):
                 if category == "hidden":
                     break
                 form = self._newCategoryForm(category)
+                skipUntilNextCategory = False
+
+                if category == "accounts":
+                    self._fillAccountsCategory(form)
+                    skipUntilNextCategory = True
+                continue
+
+            if skipUntilNextCategory:
                 continue
 
             # Spacer
@@ -192,6 +201,11 @@ class PrefsDialog(QDialog):
             form.addRow(explainer)
 
         return form
+
+    def _fillAccountsCategory(self, form: QFormLayout):
+        from gitfourchette.forms.accountssettings import AccountsSettingsWidget
+        accounts_widget = AccountsSettingsWidget(self)
+        form.addRow(accounts_widget)
 
     def _newRow(self, key: str) -> tuple[QWidget, list]:
         # Get caption and suffix

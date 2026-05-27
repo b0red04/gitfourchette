@@ -172,6 +172,18 @@ if FREEDESKTOP:
             raise ImportError("QtDBus")
         HAS_QTDBUS = True
 
+HAS_QTNETWORK = False
+with _suppress(ImportError):
+    if PYQT6:
+        from PyQt6.QtNetwork import QNetworkAccessManager, QNetworkReply, QNetworkRequest
+    elif PYSIDE6:
+        from PySide6.QtNetwork import QNetworkAccessManager, QNetworkReply, QNetworkRequest
+    elif PYQT5:
+        from PyQt5.QtNetwork import QNetworkAccessManager, QNetworkReply, QNetworkRequest
+    else:
+        raise ImportError("QtNetwork")
+    HAS_QTNETWORK = True
+
 try:
     if PYQT6:
         from PyQt6.QtSvg import QSvgRenderer

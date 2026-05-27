@@ -13,6 +13,7 @@ class WelcomeWidget(QFrame):
     newRepo = Signal()
     openRepo = Signal()
     cloneRepo = Signal()
+    browseRemote = Signal()
 
     def __init__(self, parent):
         super().__init__(parent)
@@ -36,3 +37,7 @@ class WelcomeWidget(QFrame):
         self.ui.newRepoButton.clicked.connect(self.newRepo)
         self.ui.openRepoButton.clicked.connect(self.openRepo)
         self.ui.cloneRepoButton.clicked.connect(self.cloneRepo)
+        self.ui.browseRemoteButton.clicked.connect(self.browseRemote)
+
+    def updateBrowseButtonVisibility(self, has_accounts: bool):
+        self.ui.browseRemoteButton.setVisible(has_accounts)

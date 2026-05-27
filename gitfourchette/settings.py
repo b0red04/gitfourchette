@@ -175,6 +175,8 @@ class Prefs(PrefsFile):
     verbosity                   : LoggingLevel          = LoggingLevel.Debug if APP_TESTMODE else LoggingLevel.Warning
     forceQtApi                  : QtApiNames            = QtApiNames.Automatic
 
+    _category_accounts          : int                   = 0
+
     _category_hidden            : int                   = 0
     # Hide autoFetch from PrefsDialog because autoFetchMinutes's control includes a checkbox
     autoFetch                   : bool                  = False
@@ -371,10 +373,37 @@ class Session(PrefsFile):
     splitterSizes               : dict          = dataclasses.field(default_factory=dict)
 
 
+@dataclasses.dataclass
+class Accounts(PrefsFile):
+    _filename = "accounts.json"
+    accounts: list = dataclasses.field(default_factory=list)
+
+    def add_account(self, account_dict: dict):
+        for existing in self.accounts:
+            if (existing.get("provider") == account_dict.get("provider")
+                    and existing.get("username") == account_dict.get("username")):
+                existing.update(account_dict)
+                self.setDirty()
+                return
+        self.accounts.append(account_dict)
+        self.setDirty()
+
+    def remove_account(self, provider: str, username: str):
+        self.accounts = [
+            a for a in self.accounts
+            if not (a.get("provider") == provider and a.get("username") == username)
+        ]
+        self.setDirty()
+
+    def get_accounts(self) -> list:
+        return list(self.accounts)
+
+
 # Initialize default prefs and history.
 # The app should load the user's prefs with prefs.load() and history.load().
 prefs = Prefs()
 history = History()
+accounts = Accounts()
 
 
 def qtIsNativeMacosStyle():  # pragma: no cover

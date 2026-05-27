@@ -390,6 +390,8 @@ class TrTables:
             "external": _p("Prefs", "External Tools"),
             "advanced": _p("Prefs", "Advanced"),
             "userCommands": _p("Prefs", "Custom Commands"),
+            "accounts": _p("Prefs", "Accounts"),
+            "accounts_HEADER": _p("Prefs", "Connect your Git hosting accounts to browse and clone repositories."),
 
             "language": _("Language"),
             "qtStyle": _("Qt style"),

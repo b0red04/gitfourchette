@@ -14,13 +14,23 @@
    <string>Welcome</string>
   </property>
   <layout class="QGridLayout" name="gridLayout">
-   <item row="9" column="1">
-    <widget class="QPushButton" name="cloneRepoButton">
-     <property name="text">
-      <string>Clone remote repository</string>
-     </property>
-    </widget>
-   </item>
+    <item row="9" column="1">
+     <widget class="QPushButton" name="cloneRepoButton">
+      <property name="text">
+       <string>Clone remote repository</string>
+      </property>
+     </widget>
+    </item>
+    <item row="11" column="1">
+     <widget class="QPushButton" name="browseRemoteButton">
+      <property name="text">
+       <string>Browse remote repositories</string>
+      </property>
+      <property name="visible">
+       <bool>false</bool>
+      </property>
+     </widget>
+    </item>
    <item row="7" column="1">
     <widget class="QPushButton" name="newRepoButton">
      <property name="text">

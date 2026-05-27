@@ -218,6 +218,11 @@ class GFApplication(QApplication):
             settings.history.startups += 1
             settings.history.setDirty()
 
+        # Load accounts file
+        settings.accounts.reset()
+        with NonCriticalOperation("Loading accounts"):
+            settings.accounts.load()
+
         # Set logging level from prefs
         self.applyLoggingLevelPref()
 
@@ -247,6 +252,8 @@ class GFApplication(QApplication):
             settings.prefs.write()
         if settings.history.isDirty():
             settings.history.write()
+        if settings.accounts.isDirty():
+            settings.accounts.write()
         self.stopSshAgent()
 
         assert not self.mountManager.mountedCommits, "mount points remaining"

@@ -90,6 +90,9 @@ class MainWindow(QMainWindow):
         self.welcomeWidget.newRepo.connect(self.newRepo)
         self.welcomeWidget.openRepo.connect(self.openDialog)
         self.welcomeWidget.cloneRepo.connect(self.cloneDialog)
+        self.welcomeWidget.browseRemote.connect(self.browseRemoteRepos)
+
+        self._updateBrowseButtonVisibility()
 
         self.welcomeStack.addWidget(self.welcomeWidget)
         self.welcomeStack.addWidget(self.tabs)
@@ -237,6 +240,10 @@ class MainWindow(QMainWindow):
             ActionDef(_("C&lone Repository…"), self.cloneDialog,
                       shortcuts="Ctrl+Shift+N", icon="folder-download",
                       tip=_("Download a Git repo and open it")),
+
+            ActionDef(_("Bro&wse Remote Repositories…"), self.browseRemoteRepos,
+                      icon="folder-remote",
+                      tip=_("Browse repositories from your connected Git hosting accounts")),
 
             ActionDef.SEPARATOR,
 
@@ -829,6 +836,29 @@ class MainWindow(QMainWindow):
         dlg.show()
         installDialogReturnShortcut(dlg)
 
+    def browseRemoteRepos(self):
+        from gitfourchette import settings
+        from gitfourchette.forms.browsedialog import BrowseReposDialog
+
+        if not settings.accounts.get_accounts():
+            from gitfourchette.toolbox import showWarning, paragraphs
+            from gitfourchette.localization import _
+            showWarning(self, _("No Accounts"),
+                        paragraphs(_("You haven't connected any Git hosting accounts yet."),
+                                   _("Go to Settings → Accounts to connect your GitHub account.")))
+            return
+
+        dlg = BrowseReposDialog(self)
+        dlg.cloneRequested.connect(self.cloneDialog)
+        dlg.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        dlg.setWindowModality(Qt.WindowModality.WindowModal)
+        dlg.show()
+
+    def _updateBrowseButtonVisibility(self):
+        from gitfourchette import settings
+        has_accounts = len(settings.accounts.get_accounts()) > 0
+        self.welcomeWidget.updateBrowseButtonVisibility(has_accounts)
+
     def openDialog(self):
         qfd = PersistentFileDialog.openDirectory(self, "NewRepo", _("Open repository"))
         qfd.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)  # don't leak dialog
@@ -1229,6 +1259,7 @@ class MainWindow(QMainWindow):
     def openPrefsDialog(self, focusOn: str = ""):
         dlg = PrefsDialog(self, focusOn)
         dlg.accepted.connect(lambda: self.onAcceptPrefsDialog(dlg.prefDiff))
+        dlg.finished.connect(lambda: self._updateBrowseButtonVisibility())
         dlg.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)  # don't leak dialog
         dlg.show()
         installDialogReturnShortcut(dlg)
